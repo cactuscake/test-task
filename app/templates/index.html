@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EXPIM — Управленческая аналитика маркетплейсов</title>
+    <style>
+      :root {
+        --bg: #f4f6f9;
+        --card: #ffffff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #2563eb;
+        --green: #16a34a;
+        --red: #dc2626;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .container {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        background: var(--card);
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+      input,
+      select {
+        padding: 7px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 14px;
+        background: #fff;
+      }
+      button {
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        background: var(--primary);
+        color: #fff;
+      }
+      button.secondary {
+        background: #e2e8f0;
+        color: var(--text);
+      }
+      button.danger {
+        background: #fee2e2;
+        color: var(--red);
+      }
+      .alert-error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: var(--red);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .kpi-card {
+        background: var(--card);
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+      .kpi-title {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+      }
+      .kpi-sub {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 6px;
+      }
+      .positive {
+        color: var(--green);
+      }
+      .negative {
+        color: var(--red);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .panel {
+        background: var(--card);
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        padding: 18px;
+        margin-bottom: 24px;
+        overflow-x: auto;
+      }
+      .panel h2 {
+        margin: 0 0 14px;
+        font-size: 17px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+      th {
+        background: #f8fafc;
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+      td.num,
+      th.num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .badge-ozon {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+      .badge-wb {
+        background: #f3e8ff;
+        color: #7e22ce;
+      }
+      .fifo-detail {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 10px;
+        align-items: end;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .field label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>Управленческий дашборд EXPIM</h1>
+          <div class="subtitle">
+            Сводка по выручке, себестоимости FIFO, расходам маркетплейсов и
+            остаткам
+          </div>
+        </div>
+        <div
+          style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center"
+        >
+          <form class="filters" method="get" action="/">
+            <label>Период с:</label>
+            <input type="date" name="date_from" value="{{ date_from }}" />
+            <label>по:</label>
+            <input type="date" name="date_to" value="{{ date_to }}" />
+            <button type="submit">Применить</button>
+            {% if date_from or date_to %}
+            <a href="/" style="text-decoration: none"
+              ><button type="button" class="secondary">Сбросить</button></a
+            >
+            {% endif %}
+          </form>
+          <form method="post" action="/reset">
+            <button type="submit" class="danger">Сброс данных ТЗ</button>
+          </form>
+        </div>
+      </header>
+
+      {% if error %}
+      <div class="alert-error">Ошибка: {{ error }}</div>
+      {% endif %}
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-title">Чистая прибыль</div>
+          <div
+            class="kpi-value {{ 'positive' if kpi.profit >= 0 else 'negative' }}"
+          >
+            {{ "{:,.0f}".format(kpi.profit).replace(",", " ") }} ₽
+          </div>
+          <div class="kpi-sub">Маржинальность: <b>{{ kpi.margin }}%</b></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Выручка от продаж</div>
+          <div class="kpi-value">
+            {{ "{:,.0f}".format(kpi.revenue).replace(",", " ") }} ₽
+          </div>
+          <div class="kpi-sub">За выбранный период</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Себестоимость (FIFO)</div>
+          <div class="kpi-value">
+            {{ "{:,.0f}".format(kpi.fifo_cost).replace(",", " ") }} ₽
+          </div>
+          <div class="kpi-sub">Списано по партиям прихода</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Расходы маркетплейсов</div>
+          <div class="kpi-value">
+            {{ "{:,.0f}".format(kpi.expenses).replace(",", " ") }} ₽
+          </div>
+          <div class="kpi-sub">Комиссия + логистика + реклама</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-title">Деньги в товарных остатках</div>
+          <div class="kpi-value">
+            {{ "{:,.0f}".format(kpi.stock_value).replace(",", " ") }} ₽
+          </div>
+          <div class="kpi-sub">
+            На складе сейчас: <b>{{ kpi.stock_qty }} шт.</b>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel" style="margin-bottom: 0">
+          <h2>Прибыльность по товарам</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th class="num">Прод.</th>
+                <th class="num">Выручка</th>
+                <th class="num">FIFO</th>
+                <th class="num">Расходы</th>
+                <th class="num">Прибыль</th>
+                <th class="num">Маржа</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for name, row in by_product.items() %}
+              <tr>
+                <td><b>{{ name }}</b></td>
+                <td class="num">{{ row.qty }} шт.</td>
+                <td class="num">
+                  {{ "{:,.0f}".format(row.revenue).replace(",", " ") }} ₽
+                </td>
+                <td class="num">
+                  {{ "{:,.0f}".format(row.fifo_cost).replace(",", " ") }} ₽
+                </td>
+                <td class="num">
+                  {{ "{:,.0f}".format(row.expenses).replace(",", " ") }} ₽
+                </td>
+                <td
+                  class="num {{ 'positive' if row.profit >= 0 else 'negative' }}"
+                >
+                  <b>{{ "{:,.0f}".format(row.profit).replace(",", " ") }} ₽</b>
+                </td>
+                <td class="num">{{ row.margin }}%</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="7" style="color: var(--muted)">
+                  Нет продаж за выбранный период
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel" style="margin-bottom: 0">
+          <h2>Эффективность маркетплейсов и остатки</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Площадка</th>
+                <th class="num">Выручка</th>
+                <th class="num">Расходы МП</th>
+                <th class="num">Прибыль</th>
+                <th class="num">Маржа</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mp, row in by_marketplace.items() %}
+              <tr>
+                <td>
+                  <span
+                    class="badge {{ 'badge-ozon' if mp == 'Ozon' else 'badge-wb' }}"
+                    >{{ mp }}</span
+                  >
+                </td>
+                <td class="num">
+                  {{ "{:,.0f}".format(row.revenue).replace(",", " ") }} ₽
+                </td>
+                <td class="num">
+                  {{ "{:,.0f}".format(row.expenses).replace(",", " ") }} ₽
+                </td>
+                <td
+                  class="num {{ 'positive' if row.profit >= 0 else 'negative' }}"
+                >
+                  <b>{{ "{:,.0f}".format(row.profit).replace(",", " ") }} ₽</b>
+                </td>
+                <td class="num">{{ row.margin }}%</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          <h3 style="margin: 18px 0 10px; font-size: 15px">
+            Текущие товарные остатки (FIFO)
+          </h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Товар</th>
+                <th class="num">Остаток</th>
+                <th class="num">Стоимость остатка</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in inventory %}
+              <tr>
+                <td>{{ item.product_name }}</td>
+                <td class="num">{{ item.remaining_qty }} шт.</td>
+                <td class="num">
+                  <b
+                    >{{ "{:,.0f}".format(item.stock_value).replace(",", " ") }}
+                    ₽</b
+                  >
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Детализация продаж и расчёта себестоимости FIFO</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Площадка</th>
+              <th>Товар</th>
+              <th class="num">Кол-во</th>
+              <th class="num">Выручка</th>
+              <th>Себестоимость FIFO (разбивка по партиям)</th>
+              <th class="num">Расходы (ком/лог/рек)</th>
+              <th class="num">Прибыль</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in sales %}
+            <tr>
+              <td>{{ s.sale_date[5:] }}</td>
+              <td>
+                <span
+                  class="badge {{ 'badge-ozon' if s.marketplace == 'Ozon' else 'badge-wb' }}"
+                  >{{ s.marketplace }}</span
+                >
+              </td>
+              <td><b>{{ s.product_name }}</b></td>
+              <td class="num">{{ s.qty }} шт.</td>
+              <td class="num">
+                {{ "{:,.0f}".format(s.revenue).replace(",", " ") }} ₽
+              </td>
+              <td>
+                <b
+                  >{{ "{:,.0f}".format(s.fifo_cost_total).replace(",", " ") }}
+                  ₽</b
+                >
+                <div class="fifo-detail">{{ s.fifo_breakdown }}</div>
+              </td>
+              <td class="num">
+                {{ "{:,.0f}".format(s.total_expenses).replace(",", " ") }} ₽
+                <div class="fifo-detail">
+                  {{ s.commission|int }} / {{ s.logistics|int }} / {{ s.ads|int
+                  }}
+                </div>
+              </td>
+              <td class="num {{ 'positive' if s.profit >= 0 else 'negative' }}">
+                <b>{{ "{:,.0f}".format(s.profit).replace(",", " ") }} ₽</b> ({{
+                s.margin }}%)
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" style="color: var(--muted)">
+                Нет операций за выбранный период
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h2>Поступления товаров (партии закупок)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Дата прихода</th>
+              <th>Товар</th>
+              <th class="num">Закуплено</th>
+              <th class="num">Осталось в партии</th>
+              <th class="num">Цена закупки</th>
+              <th class="num">Сумма партии</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in batches %}
+            <tr>
+              <td>{{ b.batch_date[5:] }}</td>
+              <td><b>{{ b.product_name }}</b></td>
+              <td class="num">{{ b.initial_qty }} шт.</td>
+              <td class="num">{{ b.remaining_qty }} шт.</td>
+              <td class="num">
+                {{ "{:,.0f}".format(b.unit_cost).replace(",", " ") }} ₽
+              </td>
+              <td class="num">
+                {{ "{:,.0f}".format(b.total_cost).replace(",", " ") }} ₽
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel" style="margin-bottom: 0">
+          <h2>Добавить поступление товара</h2>
+          <form class="form-grid" method="post" action="/batches">
+            <div class="field">
+              <label>Дата</label
+              ><input
+                type="date"
+                name="batch_date"
+                value="2026-12-08"
+                required
+              />
+            </div>
+            <div class="field">
+              <label>Товар</label
+              ><select name="product_id">
+                {% for p in products %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Кол-во (шт.)</label
+              ><input type="number" name="qty" min="1" value="2" required />
+            </div>
+            <div class="field">
+              <label>Цена закупки (₽)</label
+              ><input
+                type="number"
+                name="unit_cost"
+                min="0"
+                step="0.01"
+                value="900"
+                required
+              />
+            </div>
+            <button type="submit">Добавить приход</button>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-bottom: 0">
+          <h2>Добавить продажу и расходы</h2>
+          <form class="form-grid" method="post" action="/sales">
+            <div class="field">
+              <label>Дата</label
+              ><input
+                type="date"
+                name="sale_date"
+                value="2026-12-08"
+                required
+              />
+            </div>
+            <div class="field">
+              <label>Площадка</label
+              ><select name="marketplace">
+                <option value="Ozon">Ozon</option>
+                <option value="WB">WB</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Товар</label
+              ><select name="product_id">
+                {% for p in products %}
+                <option value="{{ p.id }}">{{ p.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label>Кол-во</label
+              ><input type="number" name="qty" min="1" value="1" required />
+            </div>
+            <div class="field">
+              <label>Цена (₽)</label
+              ><input
+                type="number"
+                name="unit_price"
+                min="0"
+                step="0.01"
+                value="1500"
+                required
+              />
+            </div>
+            <div class="field">
+              <label>Комиссия (₽)</label
+              ><input
+                type="number"
+                name="commission"
+                min="0"
+                step="0.01"
+                value="150"
+              />
+            </div>
+            <div class="field">
+              <label>Логистика (₽)</label
+              ><input
+                type="number"
+                name="logistics"
+                min="0"
+                step="0.01"
+                value="50"
+              />
+            </div>
+            <div class="field">
+              <label>Реклама (₽)</label
+              ><input type="number" name="ads" min="0" step="0.01" value="50" />
+            </div>
+            <button type="submit">Добавить продажу</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
